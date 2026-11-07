@@ -1,0 +1,547 @@
+{
+ "schema": "golden-vectors@1",
+ "description": "Invalid input is rejected with an error in every binding.",
+ "tolerance": {
+  "rel": 1e-12,
+  "abs": 1e-14
+ },
+ "cases": [
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "preset",
+   "args": [
+    "rabbit"
+   ],
+   "error": true,
+   "note": "an unknown preset"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    "rabbit"
+   ],
+   "error": true,
+   "note": "an unknown preset"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "duration_h": 0
+    }
+   ],
+   "error": true,
+   "note": "duration_h must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "duration_h": -1
+    }
+   ],
+   "error": true,
+   "note": "duration_h must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "jitter": 1
+    }
+   ],
+   "error": true,
+   "note": "jitter must be below 1, so intervals stay positive"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "jitter": -0.1
+    }
+   ],
+   "error": true,
+   "note": "jitter must be >= 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "interval_start_min": 0
+    }
+   ],
+   "error": true,
+   "note": "intervals must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "spike_rise_s": 0
+    }
+   ],
+   "error": true,
+   "note": "time constants must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "camkii_off_s": -75
+    }
+   ],
+   "error": true,
+   "note": "every parameter is checked"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "zinc_first_fraction": 1.5
+    }
+   ],
+   "error": true,
+   "note": "a fraction must be in [0, 1]"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "event_thresholds": [
+      [
+       "x",
+       1.5
+      ]
+     ]
+    }
+   ],
+   "error": true,
+   "note": "thresholds must be in [0, 1]"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "seed": -1
+    }
+   ],
+   "error": true,
+   "note": "a seed is a whole number >= 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "seed": 1.5
+    }
+   ],
+   "error": true,
+   "note": "a seed is a whole number"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "n_zinc_sparks": 2.5
+    }
+   ],
+   "error": true,
+   "note": "a spark count is a whole number"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "durationh": 6
+    }
+   ],
+   "error": true,
+   "note": "an unknown field"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "jitter": "0.1"
+    }
+   ],
+   "error": true,
+   "note": "a number, not a string"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "spike_times",
+   "args": [
+    {
+     "duration_h": 10000.0,
+     "interval_start_min": 0.001,
+     "interval_end_min": 0.001
+    }
+   ],
+   "error": true,
+   "note": "more than 2^20 spikes"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "calcium_trace",
+   "args": [
+    "human",
+    0.0
+   ],
+   "error": true,
+   "note": "dt must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "calcium_trace",
+   "args": [
+    "human",
+    -1.0
+   ],
+   "error": true,
+   "note": "dt must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "calcium_trace",
+   "args": [
+    "human",
+    0.001
+   ],
+   "error": true,
+   "note": "21.6 million samples: more than 2^24"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0,
+     60.0,
+     120.0
+    ],
+    [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "dt = 60 s: unstable Euler steps"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0,
+     7.5
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "7.5 s: just outside the stable range"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0
+    ],
+    [
+     0.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "at least 2 samples"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0,
+     1.0,
+     2.0
+    ],
+    [
+     0.0,
+     0.5
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "t and ca differ in length"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     1.0,
+     0.0,
+     -1.0
+    ],
+    [
+     0.0,
+     0.5,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "t must increase"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0,
+     1.0,
+     5.0,
+     6.0
+    ],
+    [
+     0.0,
+     1.0,
+     0.0,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "a gap: t must be even"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "camkii_decoder",
+   "args": [
+    [
+     0.0,
+     1.0,
+     2.0
+    ],
+    [
+     0.0,
+     -0.5,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "Ca must be >= 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "activation_events",
+   "args": [
+    [
+     0.0,
+     1.0,
+     2.0
+    ],
+    [
+     0.0,
+     0.6,
+     0.5
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "progress must not decrease"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "activation_events",
+   "args": [
+    [],
+    [],
+    "human"
+   ],
+   "error": true,
+   "note": "at least 1 sample"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "activation_events",
+   "args": [
+    [
+     0.0,
+     1.0,
+     2.0
+    ],
+    [
+     0.0,
+     1.0
+    ],
+    "human"
+   ],
+   "error": true,
+   "note": "t and progress differ in length"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     0
+    ],
+    "human",
+    12
+   ],
+   "error": true,
+   "note": "an interval must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     -5
+    ],
+    "human",
+    12
+   ],
+   "error": true,
+   "note": "an interval must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     0.001
+    ],
+    "human",
+    12
+   ],
+   "error": true,
+   "note": "12 spikes 0.06 s apart span under 1 s"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     10
+    ],
+    "human",
+    0
+   ],
+   "error": true,
+   "note": "at least 1 spike"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     1e-06
+    ],
+    "human",
+    1048577
+   ],
+   "error": true,
+   "note": "more than 2^20 spikes"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     10
+    ],
+    "human",
+    2.5
+   ],
+   "error": true,
+   "note": "a spike count is a whole number"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     10
+    ],
+    {
+     "camkii_on_s": 0.5
+    },
+    12
+   ],
+   "error": true,
+   "note": "the 1 s step is unstable here"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "load_trace_csv",
+   "args": [
+    "time,ratio\n",
+    0,
+    1,
+    1.0
+   ],
+   "error": true,
+   "note": "no rows of numbers"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "load_trace_csv",
+   "args": [
+    "0,1\n1,2\n",
+    0,
+    1,
+    0.0
+   ],
+   "error": true,
+   "note": "time_unit_s must be > 0"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "load_trace_csv",
+   "args": [
+    "0,1\n1,2\n",
+    1.5,
+    1,
+    1.0
+   ],
+   "error": true,
+   "note": "a column is a whole number"
+  },
+  {
+   "claim": "egg:INPUT-VALIDATION",
+   "fn": "load_trace_csv",
+   "args": [
+    "0,1\n1,2\n",
+    -1,
+    1,
+    1.0
+   ],
+   "error": true,
+   "note": "a column is >= 0"
+  }
+ ]
+}

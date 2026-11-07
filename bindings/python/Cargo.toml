@@ -1,0 +1,17 @@
+[package]
+name = "egg-activation-models-py"
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[lib]
+name = "egg_activation_models"
+crate-type = ["cdylib"]
+
+[dependencies]
+egg_activation_models_rs = { package = "egg-activation-models", path = "../.." }
+pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
+
+# A separate workspace, so the core crate's `cargo test` never links Python.
+[workspace]

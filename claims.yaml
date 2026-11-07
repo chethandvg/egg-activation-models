@@ -1,0 +1,238 @@
+# Claims ledger for egg-activation-models (schema evidence-kernel/claims@1, https://github.com/chethandvg/evidence-kernel).
+# Levels: P proved in Lean · V verified numerics · T tested · R referenced (DOI/PMID) · M model assumption.
+# The measurements this model is compared with are R claims in biological-rhythms-dataset (bio:). The dynamics: claims it
+# uses are dynamics-core's: SPIKE-PEAK is proved (P), and TAU-75S is a model assumption (M), not a measurement.
+schema: evidence-kernel/claims@1
+repo: egg-activation-models
+prefix: egg
+claims:
+  - id: egg:EULER-STEP-IS-FRACTION
+    version: 1.0.0
+    level: P
+    statement: "For 0 ≤ A ≤ 1, 0 ≤ h ≤ 1, τ_on, τ_off > 0 and dt ≥ 0 with dt·(1/τ_on + 1/τ_off) ≤ 1, one explicit Euler step of the CaMKII model, A + dt·((1 − A)·h/τ_on − A/τ_off), lies in [0, 1]."
+    proof: proofs/EggActivationModels/Basic.lean#EggActivationModels.eulerStep_mem
+    tests: [tests/properties.rs]
+  - id: egg:CAMKII-ACTIVITY-IS-FRACTION
+    version: 1.0.0
+    level: P
+    statement: "For any calcium samples Ca ≥ 0, K > 0, any Hill exponent n, τ_on, τ_off > 0 and a step dt ≥ 0 with dt·(1/τ_on + 1/τ_off) ≤ 1, the CaMKII activity simulated from A = 0 with the Hill input Caⁿ/(Kⁿ + Caⁿ) is in [0, 1] at every step: it is always a valid fraction."
+    depends_on: ["egg:EULER-STEP-IS-FRACTION@1"]
+    proof: proofs/EggActivationModels/Basic.lean#EggActivationModels.activity_mem
+    tests: [tests/properties.rs]
+    notes: "EggActivationModels.hill_mem shows that the Hill input is in [0, 1) for Ca ≥ 0 and K > 0. The proof is about exact real numbers; the floating-point code is tested (egg:CAMKII-FRACTION-IN-CODE)."
+  - id: egg:CAMKII-FRACTION-IN-CODE
+    version: 1.0.0
+    level: T
+    statement: "camkii_decoder rejects every step dt with dt·(1/camkii_on_s + 1/camkii_off_s) > 1 (above about 7.23 s, 600/83 s, for the presets), and for 300 random traces, time constants, Hill constants and steps up to the largest accepted one, its floating-point activity stays in [0, 1] and its progress is non-decreasing and in [0, 1]; for Hill constants K from 1e-5 to 1e5 and n up to 1e6, where Kⁿ and Caⁿ underflow or overflow, the activity, the progress and decoding_vs_interval's results are never NaN and stay in [0, 1]; in two cases where Kⁿ underflows to 0 and Caⁿ is a tiny subnormal number, the Hill input is within 1e-12 of its exact value."
+    depends_on: ["egg:CAMKII-ACTIVITY-IS-FRACTION@1"]
+    tests: [tests/properties.rs, vectors/camkii.json, vectors/errors.json]
+    notes: "Where Kⁿ underflows (to 0 or a subnormal number) or Kⁿ + Caⁿ overflows, the toolkit's Caⁿ/(Kⁿ + Caⁿ) can be 0/0 or inf/inf, NaN, or lose its precision, and with Kⁿ = 0 and a tiny subnormal Caⁿ it is 1 even for Ca just above K; the code then uses the equal form 1/(1 + (K/Ca)ⁿ), which is 0 at Ca = 0. The condition on dt is sufficient, not necessary: in exact arithmetic a step stays in [0, 1] whenever dt ≤ min(τ_on, τ_off) (8 s for the presets), and the stricter condition also keeps each step from overshooting the level the activity is heading for."
+  - id: egg:HUMAN-INTERVALS-IN-RANGE
+    version: 1.0.0
+    level: T
+    statement: "Every interval between successive calcium spikes of the human preset (11.2 to 24.4 min with its seed, 11) lies within the 10–35 min measured in human eggs at fertilisation, for the preset's seed and 2,000 others; the test reads the range from biological-rhythms-dataset."
+    depends_on: ["bio:HUMAN-CA-SPIKE-INTERVAL@1", "egg:SPIKE-INTERVALS@1", "egg:INTERVAL-JITTER@1"]
+    tests: [tests/properties.rs]
+    notes: "With jitter 0.08 every interval is between 0.92·12 min and 1.08·25 min, or is the first one, 240 s + 0.6·12 min = 11.2 min, so the bound holds for every seed. This checks that the preset is consistent with one measured range (Taylor et al. 1993, 10 of 26 eggs); it does not check the timing of any single egg."
+  - id: egg:PRESETS-MATCH-DATASET
+    version: 1.0.0
+    level: T
+    statement: "The human preset's one zinc spark equals the dataset's count for human eggs, the hyperactivated sperm beat (11.7 Hz) equals the dataset's median, and the mean sperm beat (14.5 Hz) lies between the dataset's medians in viscous medium (10 Hz) and diluted semen (19 Hz); the test reads these values from biological-rhythms-dataset."
+    depends_on: ["bio:HUMAN-ZINC-SPARKS-PER-EGG@1", "bio:HUMAN-SPERM-BEAT-HYPERACTIVATED@1", "bio:HUMAN-SPERM-BEAT-VISCOUS@1", "bio:HUMAN-SPERM-BEAT-DILUTED-SEMEN@1"]
+    tests: [tests/properties.rs]
+  - id: egg:DECODING-MONOTONE
+    version: 1.0.0
+    level: T
+    statement: "In decoding_vs_interval, for the human and mouse presets and 1, 4 or 12 spikes, the mean CaMKII activity strictly falls as the interval grows, on a grid from 2 to 40 min and for 50 random pairs of intervals in that range: shorter intervals give more activity."
+    depends_on: ["egg:DECODING-PROTOCOL@1"]
+    tests: [tests/properties.rs, vectors/decoding.json]
+    notes: "Below about 1 to 2 min, intervals shorter than a spike, the curve turns over (the mean over 0.1 min is lower than over 0.75 min with 12 human spikes), so the claim starts at 2 min. This is a property of the model; it is not evidence that eggs decode frequency (see egg:CAMKII-MODEL)."
+  - id: egg:SPLITMIX-JITTER
+    version: 1.0.0
+    level: T
+    statement: "spike_times draws each interval's jitter u from signal-core's SplitMix64::new(seed).uniform(−jitter, jitter) and reproduces an independent Python port of the generator bit for bit; the same seed always gives the same times, and with jitter 0 the times do not depend on the seed."
+    depends_on: ["signal:RNG-REPRODUCIBLE@1"]
+    tests: [vectors/spikes.json, tests/properties.rs]
+    notes: "The earlier toolkit drew u from numpy's PCG64, so its jittered spike times differ from these; the method and the order of draws are the same, and with jitter 0 the times agree."
+  - id: egg:CALCIUM-TRACE-SHAPE
+    version: 1.0.0
+    level: T
+    statement: "In calcium_trace every later spike is dynamics-core's spike_shape divided by its value at spike_peak_time, so it peaks at spike_amplitude: sampled every 0.25 s, each later spike of both presets tops out within 1e-4 below spike_amplitude and never above it, the first transient reaches 0.999 on its plateau, and the trace stays in [0, 1]. Each later spike is evaluated only until the next one peaks, and for 20 random trains of overlapping spikes the trace is nowhere more than 1e-15 below any later spike evaluated over the whole trace."
+    depends_on: ["dynamics:SPIKE-PEAK@1", "egg:CALCIUM-TRACE-MODEL@1"]
+    tests: [vectors/calcium.json, tests/properties.rs]
+    notes: "After the next spike's peak, the next spike, of the same shape but younger, is at least as high as the earlier one, because the shape is largest at its peak time (dynamics:SPIKE-PEAK) and, by its derivative, e^(−s/decay)·(e^(−s/rise)·(1/rise + 1/decay) − 1/decay), which changes sign once, rises before it and falls after it. dynamics:SPIKE-PEAK proves only where the peak is; the fall after it is tested here, not proved. So the largest value is unchanged in exact arithmetic, and the cost is about samples + spikes × (peak time / dt) instead of samples × spikes."
+  - id: egg:CSV-TRACE
+    version: 1.0.0
+    level: T
+    statement: "load_trace_csv reads CSV text with one record per line (commas, quoted fields without line breaks, CRLF) as Python's csv module reads such text, takes numbers written with ASCII digits, skips every row whose time or value is not a finite number, whole, scales times by time_unit_s and normalises the values to [0, 1) by (v − min)/(max − min + 1e-12)."
+    tests: [vectors/traces.json, tests/properties.rs, src/csv.rs]
+    notes: "The toolkit read a file path and appended a row's time before parsing its value, so a row with a bad value left t and v of different lengths, and a NaN value made every normalised value NaN. Here both are fixed and the oracle is fixed the same way. Three inputs are still read differently from the toolkit, which used Python's float: numbers with underscores (1_000) and numbers in non-ASCII digits are skipped here, and a quoted field that spans a line break is read here as parts of two rows."
+  - id: egg:INPUT-VALIDATION
+    version: 1.0.0
+    level: T
+    statement: "Every function rejects parameters that are not finite or are out of range (non-positive durations, time constants, intervals and Hill constants; jitter outside [0, 1); zinc fractions and event thresholds outside [0, 1]; counts and seeds that are not whole numbers from 0 to 2^53), unknown fields and presets, an unstable CaMKII step, times for the decoder that are not evenly spaced (a step more than 1 % from t[1] − t[0]), arrays of different lengths or with NaN, negative calcium, decreasing progress, more than 2^24 samples or 2^20 spikes and CSV text without a row of numbers; Rust returns EggError, Python raises ValueError (TypeError or OverflowError for a bad integer argument) and JavaScript throws an Error."
+    tests: [vectors/errors.json, tests/properties.rs, src/lib.rs, src/params.rs, bindings/python/tests/test_vectors.py, bindings/wasm/tests/vectors.test.mjs]
+    notes: "In JavaScript, counts and column numbers are numbers that must be whole, so 2.5 throws instead of being truncated, and parameter objects are read through JSON.stringify, so NaN and infinity are rejected rather than read as null. An error for a bad seed or n_zinc_sparks in a parameter object names the field. The evenly spaced check turns a gap, such as a row that load_trace_csv skipped, into an error; the toolkit read only t[1] − t[0] and stepped over it."
+  - id: egg:IMPLEMENTATIONS-AGREE
+    version: 1.0.0
+    level: T
+    statement: "The Rust crate, the Python bindings and the WebAssembly bindings all reproduce every golden vector computed by the earlier toolkit's egg_models.py (with SplitMix64 jitter and a CSV reader that skips bad rows whole): presets, spike times, CSV traces and zinc sparks exactly, the rest within 1e-12 relative or 1e-14 absolute."
+    tests:
+      - vectors/generate.py
+      - tests/vectors.rs
+      - bindings/python/tests/test_vectors.py
+      - bindings/wasm/tests/vectors.test.mjs
+  # --- Model assumptions: every parameter of the presets -------------------------------------------
+  - id: egg:OSCILLATION-DURATION
+    version: 1.0.0
+    level: M
+    statement: "The calcium oscillations last 6 h in the human preset and 4 h in the mouse preset."
+    assumption: "The mouse value follows the report that Ca2+ oscillations in fertilised mouse eggs continue for about 4 h and stop close to pronucleus formation. For human eggs the duration is less well characterised; 6 h is an assumption."
+    value: {min: 4, max: 6, unit: h}
+    species: "Mus musculus (4 h); Homo sapiens (6 h, assumed)"
+    method: "Model parameter (duration_h)"
+    sources:
+      - cite: "Marangos et al. 2003, Development 130(7):1461–1472"
+        doi: "10.1242/dev.00340"
+        pmid: "12588860"
+  - id: egg:FIRST-TRANSIENT
+    version: 1.0.0
+    level: M
+    statement: "The first calcium transient is the largest and longest: it stays at its plateau for 240 s (human) or 140 s (mouse) before it decays, and sets the scale (peak 1) for the rest of the trace."
+    assumption: "The mouse plateau, 140 s, is close to the 2.3 ± 0.6 min first transient measured in mouse eggs; the human 240 s (about 4 min) is an assumption. In the model the first transient is above half its peak for about 4.5 min (human) and 2.6 min (mouse)."
+    value: {min: 140, max: 240, unit: s}
+    species: "Mus musculus (140 s); Homo sapiens (240 s, assumed)"
+    method: "Model parameter (first_transient_s)"
+    depends_on: ["bio:MOUSE-CA-FIRST-TRANSIENT-DURATION@1"]
+  - id: egg:SPIKE-TIME-CONSTANTS
+    version: 1.0.0
+    level: M
+    statement: "Each later spike rises with a time constant of 15 s and decays with 60 s in the human preset, and 5 s and 25 s in the mouse preset."
+    assumption: "Chosen so that the spikes last about as long as measured: a human spike is above half its peak for 74 s and above a tenth for 175 s, against transients of about 2 min in human eggs; a mouse spike is above half its peak for 29 s, against 0.5 ± 0.1 min in mouse eggs. The rise-and-decay shape is a convenient form, not a fitted one."
+    species: "Homo sapiens; Mus musculus"
+    method: "Model parameters (spike_rise_s, spike_decay_s)"
+    depends_on: ["bio:HUMAN-CA-SPIKE-DURATION@1", "bio:MOUSE-CA-SPIKE-DURATION@1"]
+  - id: egg:SPIKE-INTERVALS
+    version: 1.0.0
+    level: M
+    statement: "The interval between spikes grows linearly over the oscillation period, from 12 to 25 min in the human preset and from 10 to 15 min in the mouse preset; the first later spike comes first_transient_s + 0.6·interval_start_min after the first (11.2 min human, 8.3 min mouse), and spikes stop 2 min before the end."
+    assumption: "Oscillations slow down as the egg approaches interphase. The human values sit inside the 10–35 min range measured at fertilisation. The mouse values are much slower than the 3.4 ± 1.4 min measured in zona-free mouse eggs at IVF and close to the 9.5 min between zinc sparks in mostly strontium-activated mouse eggs: mouse intervals depend strongly on the conditions."
+    value: {min: 10, max: 25, unit: min}
+    species: "Homo sapiens (12–25 min); Mus musculus (10–15 min)"
+    method: "Model parameters (interval_start_min, interval_end_min)"
+    depends_on: ["bio:HUMAN-CA-SPIKE-INTERVAL@1", "bio:MOUSE-CA-SPIKE-INTERVAL@1", "bio:MOUSE-ZINC-SPARK-INTERVAL@1"]
+  - id: egg:INTERVAL-JITTER
+    version: 1.0.0
+    level: M
+    statement: "Each interval is scaled by 1 + u with u uniform in [−0.08, 0.08), from a SplitMix64 stream seeded with 11."
+    assumption: "Biology is not a metronome: ±8 % is an illustrative amount of irregularity, not a measured one, and the seed only makes the result repeatable."
+    value: {value: 0.08, unit: "fraction of the interval"}
+    method: "Model parameters (jitter, seed)"
+  - id: egg:SPIKE-AMPLITUDE
+    version: 1.0.0
+    level: M
+    statement: "Every later spike peaks at 0.75 of the first transient."
+    assumption: "The first transient is the largest; 0.75 is an illustrative ratio, not a measured one."
+    value: {value: 0.75, unit: "fraction of the first transient"}
+    method: "Model parameter (spike_amplitude)"
+  - id: egg:CALCIUM-TRACE-MODEL
+    version: 1.0.0
+    level: M
+    statement: "The normalised cytosolic Ca2+ is the larger, at each moment, of a long first transient (rise, plateau, decay) and a train of identical rise-and-decay spikes."
+    assumption: "A phenomenological description of the shape of the trace, not a mechanism: nothing here models IP3 receptors, stores or pumps. A measured trace (load_trace_csv) can replace it."
+    method: "Model structure (calcium_trace)"
+    notes: "Mechanistic models (Goldbeter, Dupont and Berridge 1990; Li and Rinzel 1994) are planned, not implemented."
+  - id: egg:ZINC-SPARK-COUNT
+    version: 1.0.0
+    level: M
+    statement: "The first spike releases the only zinc spark in the human preset; the first three spikes each release one in the mouse preset."
+    assumption: "One spark per human egg follows the observation in human eggs activated with PLCζ (artificially, not by sperm). Three mouse sparks sit within the 1–5 sparks per egg seen in mostly strontium-activated mouse eggs; the count at fertilisation by sperm may differ."
+    value: {min: 1, max: 3, unit: sparks}
+    species: "Homo sapiens (1); Mus musculus (3)"
+    method: "Model parameter (n_zinc_sparks)"
+    depends_on: ["bio:HUMAN-ZINC-SPARKS-PER-EGG@1", "bio:MOUSE-ZINC-SPARK-INTERVAL@1"]
+  - id: egg:ZINC-SPARK-SIZES
+    version: 1.0.0
+    level: M
+    statement: "The first zinc spark has size 0.15 (human) or 0.10 (mouse), and each later spark is 0.45 of the one before."
+    assumption: "Illustrative sizes only, in units of the egg's releasable zinc: they are not measured values and should not be read as the fraction of zinc a real egg releases."
+    method: "Model parameters (zinc_first_fraction, zinc_follow_decay)"
+    notes: "For scale only: the cortical vesicles of a mouse egg hold roughly 15 % of its zinc (bio:MOUSE-ZINC-VESICLE-ATOMS in biological-rhythms-dataset), so sizes in the toolkit's earlier wording, 'fraction of egg zinc released', would be at or beyond that whole store."
+  - id: egg:ZINC-SPARK-DELAY
+    version: 1.0.0
+    level: M
+    statement: "Each zinc spark comes 60 s after its calcium spike starts."
+    assumption: "The spark is tightly coupled to the first Ca2+ transient in human eggs; the 60 s delay is an illustrative choice, not a measured latency."
+    value: {value: 60, unit: s}
+    method: "Model parameter (zinc_delay_s)"
+    depends_on: ["bio:HUMAN-ZINC-SPARKS-PER-EGG@1"]
+  - id: egg:CAMKII-MODEL
+    version: 1.0.0
+    level: M
+    statement: "CaMKII activity A follows dA/dt = (1 − A)·h/τ_on − A/τ_off with the Hill input h = Caⁿ/(Kⁿ + Caⁿ), integrated by explicit Euler steps of the trace's sampling interval, and the egg's progress is the running integral of A, normalised to 1 at the end of the trace."
+    assumption: "A leaky integrator stands in for CaMKII, and summing its activity stands in for the egg adding up its calcium signals, which mouse eggs have been shown to do. The model is not evidence that eggs decode frequency: CaMKII returns to baseline between spikes at egg intervals, and the evidence favours counting and summation. The Euler step at dt is part of the model, as in the toolkit."
+    species: "Mus musculus (summation)"
+    method: "Model structure (camkii_decoder)"
+    depends_on: ["dynamics:TAU-75S@1"]
+    sources:
+      - cite: "Tóth et al. 2006, Reproduction 131(1):27–34"
+        doi: "10.1530/rep.1.00764"
+        pmid: "16388006"
+  - id: egg:CAMKII-ON
+    version: 1.0.0
+    level: M
+    statement: "CaMKII activates with a time constant of 8 s while calcium is high."
+    assumption: "An illustrative choice that lets activity rise within one spike; not a measured rate."
+    value: {value: 8, unit: s}
+    method: "Model parameter (camkii_on_s)"
+  - id: egg:CAMKII-OFF
+    version: 1.0.0
+    level: M
+    statement: "CaMKII relaxes with a time constant of 75 s."
+    assumption: "The same τ = 75 s as dynamics-core's model assumption dynamics:TAU-75S, which is itself an M claim, not a measurement: chosen so that activity is back near baseline about 5 minutes after a calcium rise, as reported for CaMKII in mouse eggs (Markoulaki et al. 2003, cited on dynamics:TAU-75S). Whether the paper gives that 5-minute figure has not yet been checked against its full text."
+    value: {value: 75, unit: s}
+    species: "Mus musculus"
+    method: "Model parameter (camkii_off_s)"
+    depends_on: ["dynamics:TAU-75S@1"]
+  - id: egg:CAMKII-HILL
+    version: 1.0.0
+    level: M
+    statement: "The Hill input is half-activated at Ca = 0.35 of the first transient's peak, with exponent 4."
+    assumption: "Illustrative constants that make CaMKII respond to spikes but not to the low baseline between them; not fitted to egg data."
+    method: "Model parameters (camkii_hill_k, camkii_hill_n)"
+  - id: egg:EVENT-THRESHOLDS
+    version: 1.0.0
+    level: M
+    statement: "Activation events fire when the normalised progress first reaches 0.10 (cortical granule exocytosis and zona block), 0.25 (resumption of meiosis), 0.45 (second polar body), 0.70 (recruitment of maternal mRNAs) and 1.00, capped at 0.999 (pronuclei form and oscillations cease)."
+    assumption: "In mouse eggs activated with controlled Ca2+ transients, cortical granule exocytosis, cell-cycle resumption and the recruitment of maternal mRNAs form a temporal series, each initiated by a different number of transients; the model keeps that order. That paper's abstract does not name the second polar body or pronucleus formation: their places in the order are the toolkit's and have not been checked against the full text. The threshold values are illustrative, not fitted. Because progress is normalised to the whole trace, every event is reached by the end of any trace, so the model cannot show activation failing."
+    species: "Mus musculus (order)"
+    method: "Model parameters (event_thresholds)"
+    sources:
+      - cite: "Ducibella et al. 2002, Developmental Biology 250(2):280–291"
+        doi: "10.1006/dbio.2002.0788"
+        pmid: "12376103"
+  - id: egg:DECODING-PROTOCOL
+    version: 1.0.0
+    level: M
+    statement: "decoding_vs_interval delivers 12 (by default) identical unscaled spikes at a fixed interval, reads them with the CaMKII model at 1 s steps over the spikes and 10 minutes more, and reports the largest activity and the mean activity over the spikes."
+    assumption: "An in-silico counterpart of delivering the same number of Ca2+ pulses at different intervals; the protocol and its read-outs are choices, not a reproduction of a published experiment."
+    method: "Model structure (decoding_vs_interval)"
+    depends_on: ["egg:CAMKII-MODEL@1"]
+  - id: egg:SPERM-BEAT
+    version: 1.0.0
+    level: M
+    statement: "The sperm voices beat at a mean of 14.5 Hz with a spread of 3 Hz, 12 voices, seed 5."
+    assumption: "14.5 Hz sits between the median flagellar beat of human sperm in viscous medium (10 Hz) and in diluted semen (19 Hz); the spread and the number of voices are choices for the sonification."
+    value: {value: 14.5, unit: Hz}
+    species: "Homo sapiens"
+    method: "Model parameters (SpermParams)"
+    depends_on: ["bio:HUMAN-SPERM-BEAT-VISCOUS@1", "bio:HUMAN-SPERM-BEAT-DILUTED-SEMEN@1"]
+  - id: egg:SPERM-HYPERACTIVATED
+    version: 1.0.0
+    level: M
+    statement: "Hyperactivated sperm beat at 11.7 Hz."
+    assumption: "Uses the median measured in head-adhered human sperm hyperactivated with 4-aminopyridine, a drug trigger rather than physiological capacitation."
+    value: {value: 11.7, unit: Hz}
+    species: "Homo sapiens"
+    method: "Model parameter (hyperactivated_hz)"
+    depends_on: ["bio:HUMAN-SPERM-BEAT-HYPERACTIVATED@1"]

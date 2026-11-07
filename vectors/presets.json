@@ -1,0 +1,121 @@
+{
+ "schema": "golden-vectors@1",
+ "description": "The human and mouse presets and the sperm beat values.",
+ "tolerance": {
+  "rel": 0,
+  "abs": 0
+ },
+ "cases": [
+  {
+   "claim": "egg:IMPLEMENTATIONS-AGREE",
+   "fn": "preset",
+   "args": [
+    "human"
+   ],
+   "expected": {
+    "duration_h": 6.0,
+    "first_transient_s": 240.0,
+    "spike_rise_s": 15.0,
+    "spike_decay_s": 60.0,
+    "interval_start_min": 12.0,
+    "interval_end_min": 25.0,
+    "spike_amplitude": 0.75,
+    "jitter": 0.08,
+    "n_zinc_sparks": 1,
+    "zinc_first_fraction": 0.15,
+    "zinc_follow_decay": 0.45,
+    "zinc_delay_s": 60.0,
+    "camkii_on_s": 8.0,
+    "camkii_off_s": 75.0,
+    "camkii_hill_k": 0.35,
+    "camkii_hill_n": 4.0,
+    "event_thresholds": [
+     [
+      "Cortical granule exocytosis / zona block",
+      0.1
+     ],
+     [
+      "Resumption of meiosis (anaphase II)",
+      0.25
+     ],
+     [
+      "Second polar body extruded",
+      0.45
+     ],
+     [
+      "Recruitment of maternal mRNAs",
+      0.7
+     ],
+     [
+      "Pronuclei form; oscillations cease",
+      1.0
+     ]
+    ],
+    "seed": 11
+   },
+   "note": "every human parameter (each is an M claim)"
+  },
+  {
+   "claim": "egg:IMPLEMENTATIONS-AGREE",
+   "fn": "preset",
+   "args": [
+    "mouse"
+   ],
+   "expected": {
+    "duration_h": 4.0,
+    "first_transient_s": 140.0,
+    "spike_rise_s": 5.0,
+    "spike_decay_s": 25.0,
+    "interval_start_min": 10.0,
+    "interval_end_min": 15.0,
+    "spike_amplitude": 0.75,
+    "jitter": 0.08,
+    "n_zinc_sparks": 3,
+    "zinc_first_fraction": 0.1,
+    "zinc_follow_decay": 0.45,
+    "zinc_delay_s": 60.0,
+    "camkii_on_s": 8.0,
+    "camkii_off_s": 75.0,
+    "camkii_hill_k": 0.35,
+    "camkii_hill_n": 4.0,
+    "event_thresholds": [
+     [
+      "Cortical granule exocytosis / zona block",
+      0.1
+     ],
+     [
+      "Resumption of meiosis (anaphase II)",
+      0.25
+     ],
+     [
+      "Second polar body extruded",
+      0.45
+     ],
+     [
+      "Recruitment of maternal mRNAs",
+      0.7
+     ],
+     [
+      "Pronuclei form; oscillations cease",
+      1.0
+     ]
+    ],
+    "seed": 11
+   },
+   "note": "every mouse parameter"
+  },
+  {
+   "claim": "egg:IMPLEMENTATIONS-AGREE",
+   "fn": "sperm_params",
+   "args": [],
+   "expected": {
+    "beat_hz_mean": 14.5,
+    "beat_hz_spread": 3.0,
+    "n_sperm": 12,
+    "hyperactivated_hz": 11.7,
+    "seed": 5
+   },
+   "note": "the sperm beat values"
+  }
+ ]
+}

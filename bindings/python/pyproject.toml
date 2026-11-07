@@ -1,0 +1,25 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "egg-activation-models"
+version = "0.1.0"
+description = "Calcium, zinc and CaMKII models of egg activation in Rust, Python and WebAssembly, checked against the earlier toolkit and against measured ranges."
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+authors = [{ name = "Chethan Dandebala Venkatarama" }]
+requires-python = ">=3.10"
+keywords = ["fertilization", "calcium-oscillations", "camkii", "egg-activation", "systems-biology"]
+classifiers = [
+  "Programming Language :: Rust",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://chethandvg.github.io/frequencies-of-life/repos/egg-activation-models/"
+Repository = "https://github.com/chethandvg/egg-activation-models"
+
+[tool.maturin]
+module-name = "egg_activation_models"

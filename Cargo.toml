@@ -1,0 +1,30 @@
+[package]
+name = "egg-activation-models"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Calcium, zinc and CaMKII models of egg activation in Rust, Python and WebAssembly, checked against the earlier toolkit and against measured ranges."
+license = "PolyForm-Noncommercial-1.0.0"
+authors = ["Chethan Dandebala Venkatarama"]
+repository = "https://github.com/chethandvg/egg-activation-models"
+homepage = "https://chethandvg.github.io/frequencies-of-life/repos/egg-activation-models/"
+readme = "README.md"
+keywords = ["fertilization", "calcium-oscillations", "camkii", "egg-activation", "systems-biology"]
+categories = ["mathematics", "science"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE", "/CHANGELOG.md"]
+
+[dependencies]
+dynamics-core = { git = "https://github.com/chethandvg/dynamics-core", tag = "v0.1.0" }
+signal-core = { git = "https://github.com/chethandvg/signal-core", tag = "v0.1.0" }
+serde = { version = "1.0.228", features = ["derive"] }
+# float_roundtrip reads every number in a JSON parameter object exactly.
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+
+[dev-dependencies]
+# The tests read measured ranges from the dataset instead of copying its numbers.
+biological-rhythms-dataset = { git = "https://github.com/chethandvg/biological-rhythms-dataset", tag = "v0.1.1" }
+golden-vectors = { git = "https://github.com/chethandvg/evidence-kernel", tag = "v0.1.0" }
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"

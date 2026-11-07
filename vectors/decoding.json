@@ -1,0 +1,125 @@
+{
+ "schema": "golden-vectors@1",
+ "description": "decoding_vs_interval against egg_models.py.",
+ "tolerance": {
+  "rel": 1e-12,
+  "abs": 1e-14
+ },
+ "cases": [
+  {
+   "claim": "egg:DECODING-MONOTONE",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     2,
+     5,
+     10,
+     20,
+     30
+    ],
+    "human",
+    12
+   ],
+   "expected": [
+    [
+     2,
+     0.8773876274323767,
+     0.7554221235572516
+    ],
+    [
+     5,
+     0.872026025438614,
+     0.41164885681986496
+    ],
+    [
+     10,
+     0.8715878035382549,
+     0.2111168090413408
+    ],
+    [
+     20,
+     0.8715798510943422,
+     0.10560642492547427
+    ],
+    [
+     30,
+     0.8715798485663586,
+     0.07040429346037902
+    ]
+   ],
+   "note": "12 spikes, as in the toolkit"
+  },
+  {
+   "claim": "egg:DECODING-MONOTONE",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     3.4,
+     10,
+     15
+    ],
+    "mouse",
+    4
+   ],
+   "expected": [
+    [
+     3.4,
+     0.8201233512115821,
+     0.3825264266037934
+    ],
+    [
+     10,
+     0.8151255990270632,
+     0.13948897284098274
+    ],
+    [
+     15,
+     0.8151014303961611,
+     0.0930230727867368
+    ]
+   ]
+  },
+  {
+   "claim": "egg:DECODING-PROTOCOL",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [
+     0.5,
+     1,
+     1.5
+    ],
+    "human",
+    2
+   ],
+   "expected": [
+    [
+     0.5,
+     0.8852590737718717,
+     0.6651984789085902
+    ],
+    [
+     1,
+     0.8836367053052351,
+     0.764852408360102
+    ],
+    [
+     1.5,
+     0.8803773188667442,
+     0.7687585900435597
+    ]
+   ],
+   "note": "spikes closer than their width"
+  },
+  {
+   "claim": "egg:DECODING-PROTOCOL",
+   "fn": "decoding_vs_interval",
+   "args": [
+    [],
+    null,
+    12
+   ],
+   "expected": [],
+   "note": "no intervals, no results"
+  }
+ ]
+}
