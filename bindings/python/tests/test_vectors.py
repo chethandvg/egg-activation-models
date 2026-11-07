@@ -2,10 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Chethan Dandebala Venkatarama
 """The shared golden vectors, checked against the Python bindings."""
 
+from array import array
 from pathlib import Path
 
 import egg_activation_models as egg
-import numpy as np
 import pytest
 from evidence_kernel.vectors import check_dir
 
@@ -28,14 +28,21 @@ def test_parameters_are_none_a_preset_name_or_a_dict():
     assert (egg.MAX_SAMPLES, egg.MAX_SPIKES) == (2**24, 2**20)
 
 
-def test_the_pipeline_runs_on_numpy_arrays():
+def test_the_pipeline_runs_on_any_sequence():
     t, ca, onsets = egg.calcium_trace("mouse", 2.0)
-    activity, progress = egg.camkii_decoder(np.array(t), np.array(ca), "mouse")
+    activity, progress = egg.camkii_decoder(array("d", t), tuple(ca), "mouse")
+    assert (activity, progress) == egg.camkii_decoder(t, ca, "mouse")
     assert all(0.0 <= a <= 1.0 for a in activity) and progress[-1] == pytest.approx(1.0)
     events = egg.activation_events(t, progress, "mouse")
     assert [name for name, _ in events] == [name for name, _ in egg.preset("mouse")["event_thresholds"]]
     assert [time for _, time in events] == sorted(time for _, time in events)
     assert egg.zinc_sparks("mouse", onsets)[0] == (onsets[0] + 60.0, 0.1)
+
+
+def test_numpy_arrays_are_accepted():
+    np = pytest.importorskip("numpy")  # optional: the package itself does not need numpy
+    t, ca, _ = egg.calcium_trace("mouse", 2.0)
+    assert egg.camkii_decoder(np.array(t), np.array(ca), "mouse") == egg.camkii_decoder(t, ca, "mouse")
 
 
 def test_defaults_follow_the_toolkit():
