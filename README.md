@@ -6,6 +6,9 @@
 [![Proofs](https://github.com/chethandvg/egg-activation-models/actions/workflows/proofs.yml/badge.svg)](https://github.com/chethandvg/egg-activation-models/actions/workflows/proofs.yml)
 [![Licence](https://img.shields.io/badge/licence-PolyForm--Noncommercial--1.0.0-blue)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24044051.svg)](https://doi.org/10.5281/zenodo.24044051)
+[![crates.io](https://img.shields.io/crates/v/egg-activation-models)](https://crates.io/crates/egg-activation-models)
+[![PyPI](https://img.shields.io/pypi/v/egg-activation-models)](https://pypi.org/project/egg-activation-models/)
+[![npm](https://img.shields.io/npm/v/@chethandvg/egg-activation-models)](https://www.npmjs.com/package/@chethandvg/egg-activation-models)
 
 Part of **[Frequencies of Life](https://chethandvg.github.io/frequencies-of-life/)**, open code for the rhythms of life in which every claim says how it is known: proved, verified, tested, referenced or assumed.
 
@@ -67,7 +70,7 @@ Parameters come from the presets `human` and `mouse`. In Rust they are an `EggAc
 
 ```toml
 [dependencies]
-egg-activation-models = { git = "https://github.com/chethandvg/egg-activation-models", tag = "v0.1.0" }
+egg-activation-models = "0.1.1"
 ```
 
 ```rust
@@ -85,10 +88,10 @@ let events = activation_events(&t, &progress, &p)?;
 assert_eq!(events[0].0, "Cortical granule exocytosis / zona block");
 ```
 
-**Python** (builds the Rust core with maturin)
+**Python** (wheels for the usual Linux, macOS and Windows platforms, listed in [bindings/python](bindings/python))
 
 ```bash
-pip install "git+https://github.com/chethandvg/egg-activation-models@v0.1.0#subdirectory=bindings/python"
+pip install egg-activation-models
 ```
 
 ```python
@@ -104,10 +107,14 @@ egg.camkii_decoder([0.0, 10.0], [0.0, 1.0], p)
 # ValueError: dt must be at most 1 / (1/camkii_on_s + 1/camkii_off_s), ..., got 10
 ```
 
-**JavaScript / WebAssembly** (build steps in [bindings/wasm](bindings/wasm))
+**JavaScript / WebAssembly** (the browser build is shown; in Node, `require("@chethandvg/egg-activation-models")` gives the same functions and needs no `init()`; more in [bindings/wasm](bindings/wasm))
+
+```bash
+npm install @chethandvg/egg-activation-models
+```
 
 ```js
-import init, { preset, calcium_trace, camkii_decoder, activation_events } from "./pkg/web/egg_activation_models_wasm.js";
+import init, { preset, calcium_trace, camkii_decoder, activation_events } from "@chethandvg/egg-activation-models/web";
 
 await init();
 const p = preset("mouse"); // a plain object: change any field

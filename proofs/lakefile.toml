@@ -1,5 +1,5 @@
 name = "egg_activation_models"
-version = "0.1.0"
+version = "0.1.1"
 defaultTargets = ["EggActivationModels"]
 
 [leanOptions]
